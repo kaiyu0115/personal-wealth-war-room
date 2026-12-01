@@ -1,0 +1,30 @@
+name: Daily NAV Snapshot & Corporate Actions Sync
+
+on:
+  schedule:
+    # 台灣時間 14:30 (UTC 06:30) 台股盤後
+    - cron: '30 6 * * 1-5'
+    # 台灣時間 06:00 (UTC 22:00) 美股盤後
+    - cron: '0 22 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  daily_sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Run daily snapshot & dividend sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/daily_sync.py
